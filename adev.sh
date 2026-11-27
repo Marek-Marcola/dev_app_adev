@@ -490,8 +490,22 @@ if [ $QUIET -eq 0 ]; then
   echo "OSN         = ${OSN:-[none]}"
   echo "OSA         = ${OSA:-[none]}"
   echo "OSE         = ${OSE:-[none]}"
-  echo "envs        = ${EFILE:-[none]}"
-  echo "procs       = ${PFILE:-[none]}"
+  if [ -n "$EFILE" ]; then
+    echo -n "envs        = "
+    for s in $EFILE; do
+      echo "$s"
+    done | sed '2,$s/^/              /'
+  else
+    echo "envs        = [none]"
+  fi
+  if [ -n "$PFILE" ]; then
+    echo -n "procs       = "
+    for s in $PFILE; do
+      echo "$s"
+    done | sed '2,$s/^/              /'
+  else
+    echo "procs       = [none]"
+  fi
   echo "App         = ${A:-[none]}"
   echo "APN         = ${APN:-[none]}"
   echo "API         = ${API:-[none]}"
@@ -583,7 +597,7 @@ if [ $QUIET -eq 0 ]; then
     echo -n "docs        = "
     for s in "${DOCS[@]}"; do
       echo "$s"
-    done | sed '2,$s/^/            /'
+    done | sed '2,$s/^/              /'
   fi
 fi
 

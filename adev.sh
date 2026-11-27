@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261120"
+VERSION_BIN="261127"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -345,7 +345,7 @@ for f in $EDIR/$A $HOME/.adev.env .adev.env $ADEVENV /usr/local/etc/adev.env; do
   fi
 done
 
-for r in "${PROC[@]}"; do
+for r in "${PROCS[@]}"; do
   if [ -e $PDIR/${r}.env ]; then
     [[ "$PFILE" != "" ]] && PFILE="$PFILE $PDIR/${r}.env" || PFILE="$PDIR/${r}.env"
     . $PDIR/${r}.env
@@ -491,12 +491,13 @@ if [ $QUIET -eq 0 ]; then
   echo "OSA         = ${OSA:-[none]}"
   echo "OSE         = ${OSE:-[none]}"
   echo "envs        = ${EFILE:-[none]}"
-  echo "proc        = ${PFILE:-[none]}"
+  echo "procs       = ${PFILE:-[none]}"
   echo "App         = ${A:-[none]}"
   echo "APN         = ${APN:-[none]}"
   echo "API         = ${API:-[none]}"
-  echo "Ver         = ${V:-[none]}"
-  echo "Src         = ${S:-[none]}"
+  echo "V           = ${V:-[none]}"
+  echo "S           = ${S:-[none]}"
+  echo "T           = ${T:-[none]}"
   echo "DST         = ${DST:-[none]}"
   echo "src_uri     = ${SRC_URI:-[none]}"
   echo "src_opt     = ${SRC_OPT:-[none]}"
@@ -779,8 +780,8 @@ if [ $ELIST -eq 1 ]; then
       unset INFO
       . $f
 
-      if [[ -n "$PROC" ]]; then
-        P=$(echo "${PROC[@]}"|sed 's/ /,/g')
+      if [[ -n "$PROCS" ]]; then
+        P=$(echo "${PROCS[@]}"|sed 's/ /,/g')
       else
         P="-"
       fi

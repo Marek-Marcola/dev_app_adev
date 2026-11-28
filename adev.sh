@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261127"
+VERSION_BIN="261129"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -200,7 +200,18 @@ while [ $# -gt 0 ]; do
       TPULL=1
       shift
       ;;
+    -P+)
+      TINIT=1
+      TPULL=1
+      shift
+      ;;
     -u)
+      TUNPACK=1
+      shift
+      ;;
+    -u+)
+      TINIT=1
+      TPULL=1
       TUNPACK=1
       shift
       ;;
@@ -208,7 +219,22 @@ while [ $# -gt 0 ]; do
       TPATCH=1
       shift
       ;;
+    -z+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
+      shift
+      ;;
     -c)
+      TCONFIGURE=1
+      shift
+      ;;
+    -c+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
       TCONFIGURE=1
       shift
       ;;
@@ -216,7 +242,26 @@ while [ $# -gt 0 ]; do
       TBUILD=1
       shift
       ;;
+    -b+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
+      TCONFIGURE=1
+      TBUILD=1
+      shift
+      ;;
     -i)
+      TINSTALL=1
+      shift
+      ;;
+    -i+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
+      TCONFIGURE=1
+      TBUILD=1
       TINSTALL=1
       shift
       ;;
@@ -224,7 +269,30 @@ while [ $# -gt 0 ]; do
       TVERIFY=1
       shift
       ;;
+    -v+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
+      TCONFIGURE=1
+      TBUILD=1
+      TINSTALL=1
+      TVERIFY=1
+      shift
+      ;;
     -m)
+      TMISC=1
+      shift
+      ;;
+    -m+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
+      TCONFIGURE=1
+      TBUILD=1
+      TINSTALL=1
+      TVERIFY=1
       TMISC=1
       shift
       ;;
@@ -232,11 +300,24 @@ while [ $# -gt 0 ]; do
       TSAVE=1
       shift
       ;;
+    -s+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
+      TCONFIGURE=1
+      TBUILD=1
+      TINSTALL=1
+      TVERIFY=1
+      TMISC=1
+      TSAVE=1
+      shift
+      ;;
     -p)
       TPUSH=1
       shift
       ;;
-    -bp)
+    -p+)
       TINIT=1
       TPULL=1
       TUNPACK=1
@@ -312,17 +393,16 @@ if [ $HELP -eq 1 ]; then
   echo "$SN -t                        # procedure tasks"
   echo ""
   echo "$SN -init                     # task init"
-  echo "$SN -P                        # task pull"
-  echo "$SN -u                        # task unpack"
-  echo "$SN -z                        # task patch"
-  echo "$SN -c                        # task configure"
-  echo "$SN -b                        # task build"
-  echo "$SN -i                        # task install"
-  echo "$SN -v                        # task verify"
-  echo "$SN -m                        # task misc"
-  echo "$SN -s                        # task save"
-  echo "$SN -p                        # task push"
-  echo "$SN -bp                       # alias -init -P -u -z -c -b -i -v -m -s -p"
+  echo "$SN -P[+]                     # task pull"
+  echo "$SN -u[+]                     # task unpack"
+  echo "$SN -z[+]                     # task patch"
+  echo "$SN -c[+]                     # task configure"
+  echo "$SN -b[+]                     # task build"
+  echo "$SN -i[+]                     # task install"
+  echo "$SN -v[+]                     # task verify"
+  echo "$SN -m[+]                     # task misc"
+  echo "$SN -s[+]                     # task save"
+  echo "$SN -p[+]                     # task push"
   echo ""
   echo "$SN -el [re]                  # env list"
   echo "$SN -es [re]                  # env show"

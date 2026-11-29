@@ -590,9 +590,10 @@ if [ $QUIET -eq 0 ]; then
   echo "APN         = ${APN:-[none]}"
   echo "API         = ${API:-[none]}"
   echo "V           = ${V:-[none]}"
-  echo "S           = ${S:-[none]}"
   echo "T           = ${T:-[none]}"
-  echo "DST         = ${DST:-[none]}"
+  echo "W           = ${W:-[none]}"
+  echo "S           = ${S:-[none]}"
+  echo "D           = ${D:-[none]}"
   echo "src_uri     = ${SRC_URI:-[none]}"
   echo "src_opt     = ${SRC_OPT:-[none]}"
   echo "dst_uri     = ${DST_URI:-[none]}"
@@ -960,7 +961,7 @@ if [ $TINIT -eq 1 ]; then
 
   if [ -n "$(type -t do_init)" ]; then
     set -ex
-    cd $SRC
+    cd $W
     do_init
     { set +ex; } 2>/dev/null
   else
@@ -977,7 +978,7 @@ if [ $TPULL -eq 1 ]; then
 
   if [ -n "$(type -t do_pull)" ]; then
     set -ex
-    cd $SRC
+    cd $W
     do_pull
     { set +ex; } 2>/dev/null
   else
@@ -994,7 +995,7 @@ if [ $TUNPACK -eq 1 ]; then
 
   if [ -n "$(type -t do_unpack)" ]; then
     set -ex
-    cd $SRC
+    cd $W
     do_unpack
     { set +ex; } 2>/dev/null
   else
@@ -1064,7 +1065,7 @@ if [ $TINSTALL -eq 1 ]; then
     set -ex
     cd $S
     do_install
-    ls -lh $DST
+    ls -lh $D
     { set +ex; } 2>/dev/null
   else
     echo "W: task not defined: do_install"
@@ -1116,7 +1117,7 @@ if [ $TSAVE -eq 1 ]; then
     set -ex
     cd $S
     do_save
-    ls -lh $SRC
+    ls -lh $W
     { set +ex; } 2>/dev/null
   else
     echo "W: task not defined: do_save"

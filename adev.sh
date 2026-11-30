@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261129"
+VERSION_BIN="261130"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -425,12 +425,22 @@ for f in $EDIR/$A $HOME/.adev.env .adev.env $ADEVENV /usr/local/etc/adev.env; do
   fi
 done
 
+: ${SRC_URI:="http://repo"}
+: ${SRC_OPT:="-sSL -f -k"}
+: ${DST_URI:="root@repo:"}
+: ${D:="/usr/local"}
+: ${W:="/tmp"}
+: ${M:="etc/modulefiles"}
+
 for r in "${PROCS[@]}"; do
   if [ -e $PDIR/${r}.env ]; then
     [[ "$PFILE" != "" ]] && PFILE="$PFILE $PDIR/${r}.env" || PFILE="$PDIR/${r}.env"
     . $PDIR/${r}.env
   fi
 done
+
+: ${T:=$APN-$V.tar.gz}
+: ${S:=$W/$APN-$V}
 
 #
 # stage: VERSION
@@ -589,14 +599,15 @@ if [ $QUIET -eq 0 ]; then
   echo "App         = ${A:-[none]}"
   echo "APN         = ${APN:-[none]}"
   echo "API         = ${API:-[none]}"
+  echo "D           = ${D:-[none]}"
+  echo "W           = ${W:-[none]}"
+  echo "M           = ${M:-[none]}"
   echo "V           = ${V:-[none]}"
   echo "T           = ${T:-[none]}"
-  echo "W           = ${W:-[none]}"
   echo "S           = ${S:-[none]}"
-  echo "D           = ${D:-[none]}"
-  echo "src_uri     = ${SRC_URI:-[none]}"
-  echo "src_opt     = ${SRC_OPT:-[none]}"
-  echo "dst_uri     = ${DST_URI:-[none]}"
+  echo "SRC_URI     = ${SRC_URI:-[none]}"
+  echo "SRC_OPT     = ${SRC_OPT:-[none]}"
+  echo "DST_URI     = ${DST_URI:-[none]}"
   echo "wdir        = ${WDIR:-[none]}"
   echo "edir        = ${EDIR:-[none]}"
   echo "ldir        = ${LDIR:-[none]}"

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261130"
+VERSION_BIN="261201"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -28,9 +28,10 @@ LINK=0
 LINK_CHECK=0
 PINFO=0
 PINFO_RE=""
-RSHOW=0
-RSHOW_RE=""
-RTASK=0
+PSHOW=0
+PSHOW_RE=""
+PTASK=0
+PTASK_RE=""
 ELIST=0
 ELIST_RE=""
 ESHOW=0
@@ -53,6 +54,21 @@ HELP=0
 ARGC=$#
 declare -a DOCS
 declare -a OPTS
+
+declare -a TASK_LIST
+declare -A TASK_FUNC
+TASK_LIST=(init P u z c b i v m s p)
+TASK_FUNC[init]=do_init
+TASK_FUNC[P]=do_pull
+TASK_FUNC[u]=do_unpack
+TASK_FUNC[z]=do_patch
+TASK_FUNC[c]=do_configure
+TASK_FUNC[b]=do_build
+TASK_FUNC[i]=do_install
+TASK_FUNC[v]=do_verify
+TASK_FUNC[m]=do_misc
+TASK_FUNC[s]=do_save
+TASK_FUNC[p]=do_push
 
 s=0
 
@@ -182,13 +198,13 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     -rs)
-      RSHOW=1
-      [[ ${2:0:1} != "-" ]] && RSHOW_RE="$2" && shift
+      PSHOW=1
+      [[ ${2:0:1} != "-" ]] && PSHOW_RE="$2" && shift
       QUIET=1
       shift
       ;;
     -t)
-      RTASK=1
+      PTASK=1
       QUIET=1
       shift
       ;;
@@ -196,8 +212,20 @@ while [ $# -gt 0 ]; do
       TINIT=1
       shift
       ;;
+    -init=)
+      PTASK=1
+      PTASK_RE=init
+      QUIET=1
+      shift
+      ;;
     -P)
       TPULL=1
+      shift
+      ;;
+    -P=)
+      PTASK=1
+      PTASK_RE=P
+      QUIET=1
       shift
       ;;
     -P+)
@@ -207,6 +235,12 @@ while [ $# -gt 0 ]; do
       ;;
     -u)
       TUNPACK=1
+      shift
+      ;;
+    -u=)
+      PTASK=1
+      PTASK_RE=u
+      QUIET=1
       shift
       ;;
     -u+)
@@ -219,6 +253,12 @@ while [ $# -gt 0 ]; do
       TPATCH=1
       shift
       ;;
+    -z=)
+      PTASK=1
+      PTASK_RE=z
+      QUIET=1
+      shift
+      ;;
     -z+)
       TINIT=1
       TPULL=1
@@ -228,6 +268,12 @@ while [ $# -gt 0 ]; do
       ;;
     -c)
       TCONFIGURE=1
+      shift
+      ;;
+    -c=)
+      PTASK=1
+      PTASK_RE=c
+      QUIET=1
       shift
       ;;
     -c+)
@@ -242,6 +288,12 @@ while [ $# -gt 0 ]; do
       TBUILD=1
       shift
       ;;
+    -b=)
+      PTASK=1
+      PTASK_RE=b
+      QUIET=1
+      shift
+      ;;
     -b+)
       TINIT=1
       TPULL=1
@@ -253,6 +305,12 @@ while [ $# -gt 0 ]; do
       ;;
     -i)
       TINSTALL=1
+      shift
+      ;;
+    -i=)
+      PTASK=1
+      PTASK_RE=i
+      QUIET=1
       shift
       ;;
     -i+)
@@ -269,6 +327,12 @@ while [ $# -gt 0 ]; do
       TVERIFY=1
       shift
       ;;
+    -v=)
+      PTASK=1
+      PTASK_RE=v
+      QUIET=1
+      shift
+      ;;
     -v+)
       TINIT=1
       TPULL=1
@@ -282,6 +346,12 @@ while [ $# -gt 0 ]; do
       ;;
     -m)
       TMISC=1
+      shift
+      ;;
+    -m=)
+      PTASK=1
+      PTASK_RE=m
+      QUIET=1
       shift
       ;;
     -m+)
@@ -300,6 +370,12 @@ while [ $# -gt 0 ]; do
       TSAVE=1
       shift
       ;;
+    -s=)
+      PTASK=1
+      PTASK_RE=s
+      QUIET=1
+      shift
+      ;;
     -s+)
       TINIT=1
       TPULL=1
@@ -315,6 +391,12 @@ while [ $# -gt 0 ]; do
       ;;
     -p)
       TPUSH=1
+      shift
+      ;;
+    -p=)
+      PTASK=1
+      PTASK_RE=p
+      QUIET=1
       shift
       ;;
     -p+)
@@ -392,17 +474,17 @@ if [ $HELP -eq 1 ]; then
   echo "$SN -rs [re]                  # procedure show"
   echo "$SN -t                        # procedure tasks"
   echo ""
-  echo "$SN -init                     # task init"
-  echo "$SN -P[+]                     # task pull"
-  echo "$SN -u[+]                     # task unpack"
-  echo "$SN -z[+]                     # task patch"
-  echo "$SN -c[+]                     # task configure"
-  echo "$SN -b[+]                     # task build"
-  echo "$SN -i[+]                     # task install"
-  echo "$SN -v[+]                     # task verify"
-  echo "$SN -m[+]                     # task misc"
-  echo "$SN -s[+]                     # task save"
-  echo "$SN -p[+]                     # task push"
+  echo "$SN -init[=]                  # task init"
+  echo "$SN -P[+|=]                   # task pull"
+  echo "$SN -u[+|=]                   # task unpack"
+  echo "$SN -z[+|=]                   # task patch"
+  echo "$SN -c[+|=]                   # task configure"
+  echo "$SN -b[+|=]                   # task build"
+  echo "$SN -i[+|=]                   # task install"
+  echo "$SN -v[+|=]                   # task verify"
+  echo "$SN -m[+|=]                   # task misc"
+  echo "$SN -s[+|=]                   # task save"
+  echo "$SN -p[+|=]                   # task push"
   echo ""
   echo "$SN -el [re]                  # env list"
   echo "$SN -es [re]                  # env show"
@@ -762,7 +844,7 @@ fi
 #
 # stage: PROCEDURE-INFO
 #
-if [ $PINFO -eq 1 ]; then
+if [[ $PINFO -eq 1 ]]; then
   (( $s != 0 )) && echo; ((++s))
   echo "$ID: stage: PROCEDURE-INFO (re: *$PINFO_RE*)"
 
@@ -770,7 +852,7 @@ if [ $PINFO -eq 1 ]; then
   echo Procedure Info
   for f in $PDIR/*$PINFO_RE*; do
     (
-    if [ -f $f ]; then
+    if [[ -f $f ]]; then
       unset INFO
       . $f
 
@@ -785,12 +867,12 @@ if [ $PINFO -eq 1 ]; then
   i=0
 
   for f in $PDIR/*$PINFO_RE*; do
-    if [ -f $f ]; then
+    if [[ -f $f ]]; then
       ((i++))
     fi
   done
 
-  if [ $i -ne 0 ]; then
+  if [[ $i -ne 0 ]]; then
     echo "[$i]"
   fi
 fi
@@ -798,13 +880,13 @@ fi
 #
 # stage: PROCEDURE-SHOW
 #
-if [ $RSHOW -eq 1 ]; then
+if [[ $PSHOW -eq 1 ]]; then
   (( $s != 0 )) && echo; ((++s))
-  echo "$ID: stage: PROCEDURE-SHOW (re: *$RSHOW_RE*)"
+  echo "$ID: stage: PROCEDURE-SHOW (re: *$PSHOW_RE*)"
 
-  if [ -d $PDIR ]; then
+  if [[ -d $PDIR ]]; then
     cd  $PDIR
-    for f in $(ls *$RSHOW_RE* 2>/dev/null); do
+    for f in $(ls *$PSHOW_RE* 2>/dev/null); do
       echo "### proc: $f"
       cat $f
     done
@@ -814,63 +896,18 @@ fi
 #
 # stage: PROCOCEDURE-TASKS
 #
-if [ $RTASK -eq 1 ]; then
+if [[ $PTASK -ne 0 ]]; then
   (( $s != 0 )) && echo; ((++s))
-  echo "$ID: stage: PROCEDURE-TASKS"
+  echo "$ID: stage: PROCEDURE-TASKS (re: $PTASK_RE)"
 
-  if [ -n "$(type -t do_init)" ]; then
-    declare -f do_init
-  fi
-
-  if [ -n "$(type -t do_pull)" ]; then
-    echo
-    declare -f do_pull
-  fi
-
-  if [ -n "$(type -t do_unpack)" ]; then
-    echo
-    declare -f do_unpack
-  fi
-
-  if [ -n "$(type -t do_patch)" ]; then
-    echo
-    declare -f do_patch
-  fi
-
-  if [ -n "$(type -t do_configure)" ]; then
-    echo
-    declare -f do_configure
-  fi
-
-  if [ -n "$(type -t do_build)" ]; then
-    echo
-    declare -f do_build
-  fi
-
-  if [ -n "$(type -t do_install)" ]; then
-    echo
-    declare -f do_install
-  fi
-
-  if [ -n "$(type -t do_verify)" ]; then
-    echo
-    declare -f do_verify
-  fi
-
-  if [ -n "$(type -t do_misc)" ]; then
-    echo
-    declare -f do_misc
-  fi
-
-  if [ -n "$(type -t do_save)" ]; then
-    echo
-    declare -f do_save
-  fi
-
-  if [ -n "$(type -t do_push)" ]; then
-    echo
-    declare -f do_push
-  fi
+  for t in ${TASK_LIST[*]}; do
+    if [[ -z $PTASK_RE ]] || [[ $PTASK_RE == "$t" ]]; then
+      if [[ -n $(type -t ${TASK_FUNC[$t]}) ]]; then
+        echo
+        declare -f ${TASK_FUNC[$t]}
+      fi
+    fi
+  done
 fi
 
 #

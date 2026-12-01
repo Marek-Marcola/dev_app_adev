@@ -884,7 +884,12 @@ if [[ $PSHOW -eq 1 ]]; then
   (( $s != 0 )) && echo; ((++s))
   echo "$ID: stage: PROCEDURE-SHOW (re: *$PSHOW_RE*)"
 
-  if [[ -d $PDIR ]]; then
+  if [[ -n $PFILE ]]; then
+    for f in $PFILE; do
+      echo "### proc: $f"
+      cat $f
+    done
+  elif [[ -d $PDIR ]]; then
     cd  $PDIR
     for f in $(ls *$PSHOW_RE* 2>/dev/null); do
       echo "### proc: $f"

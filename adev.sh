@@ -510,7 +510,7 @@ done
 : ${SRC_URI:="http://repo"}
 : ${SRC_OPT:="-sSL -f -k"}
 : ${DST_URI:="root@repo:"}
-: ${DST_OPT:="-q"}
+: ${DST_OPT:="-q -p"}
 : ${D:="/usr/local"}
 : ${W:="/tmp"}
 : ${M:="etc/modulefiles"}

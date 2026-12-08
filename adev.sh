@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261201"
+VERSION_BIN="261208"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -22,8 +22,7 @@ VERSION=0
 STAGE_LIST=0
 BACKUP=0
 BACKUP_LIST=0
-DEBUG=0
-DEBUG_OPTS=""
+DEBUG=""
 LINK=0
 LINK_CHECK=0
 PINFO=0
@@ -151,7 +150,6 @@ while [ $# -gt 0 ]; do
       ;;
     -g)
       DEBUG=1
-      DEBUG_OPTS="--log-level=debug"
       shift
       ;;
     -A)
@@ -493,6 +491,7 @@ if [ $HELP -eq 1 ]; then
   echo "$SN [re]                      # env list"
   echo ""
   echo "opts:"
+  echo "  -g   debug"
   echo "  -V   app version"
   exit 0
 fi

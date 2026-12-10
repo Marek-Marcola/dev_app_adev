@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261208"
+VERSION_BIN="261210"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -536,7 +536,7 @@ fi
 # stage: ARCH
 #
 if [ $ARCH -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ARCH (DIR=$ARCH_DIR)"
 
   if [ ! -d "$ARCH_DIR" ]; then
@@ -565,7 +565,7 @@ fi
 # stage: INSTALL-RSYNC
 #
 if [ $INSTALL_RSYNC -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-RSYNC (EVAL=$EVAL HL=$INSTALL_RSYNC_HL)"
 
   [[ $EVAL -ne 1 ]] && EVAL_OPT="-n" || EVAL_OPT=""
@@ -625,7 +625,7 @@ fi
 # stage: INSTALL-ANPB
 #
 if [ $INSTALL_ANPB -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-ANPB (EVAL=$EVAL HP=$INSTALL_ANPB_HP)"
 
   if [ ! $(type -t anpb) ]; then
@@ -654,7 +654,7 @@ fi
 # stage: INFO
 #
 if [ $QUIET -eq 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
   [[ -n "$INFO" ]] && echo "info        = $INFO"
@@ -780,7 +780,7 @@ fi
 # stage: LINK
 #
 if [ $LINK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK (EVAL=$EVAL)"
 
   if [ ! -d $EDIR ]; then
@@ -820,7 +820,7 @@ fi
 # stage: LINK-CHECK
 #
 if [ $LINK_CHECK -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK-CHECK"
 
   if [ ! -d $EDIR ]; then
@@ -844,7 +844,7 @@ fi
 # stage: PROCEDURE-INFO
 #
 if [[ $PINFO -eq 1 ]]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PROCEDURE-INFO (re: *$PINFO_RE*)"
 
   (
@@ -880,7 +880,7 @@ fi
 # stage: PROCEDURE-SHOW
 #
 if [[ $PSHOW -eq 1 ]]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PROCEDURE-SHOW (re: *$PSHOW_RE*)"
 
   if [[ -n $PFILE ]]; then
@@ -901,7 +901,7 @@ fi
 # stage: PROCOCEDURE-TASKS
 #
 if [[ $PTASK -ne 0 ]]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PROCEDURE-TASKS (re: $PTASK_RE)"
 
   for t in ${TASK_LIST[*]}; do
@@ -918,7 +918,7 @@ fi
 # stage: ENV-LIST
 #
 if [ $ELIST -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-LIST (re: *$ELIST_RE*)"
 
   (
@@ -961,7 +961,7 @@ fi
 # stage: ENV-SHOW
 #   
 if [ $ESHOW -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-SHOW (re: *$ESHOW_RE*)"
     
   if [ "$A" != "adev" -a  "$ESHOW_RE" = "" ]; then
@@ -988,7 +988,7 @@ fi
 # stage: ENV-EDIT
 #
 if [ $EEDIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
   if [ ! -d $EDIR ]; then
@@ -1010,7 +1010,7 @@ fi
 # stage: TASK-INIT
 #
 if [ $TINIT -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-INIT"
 
   if [ -n "$(type -t do_init)" ]; then
@@ -1027,7 +1027,7 @@ fi
 # stage: TASK-PULL
 #
 if [ $TPULL -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-PULL"
 
   if [ -n "$(type -t do_pull)" ]; then
@@ -1044,7 +1044,7 @@ fi
 # stage: TASK-UNPACK
 #
 if [ $TUNPACK -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-UNPACK"
 
   if [ -n "$(type -t do_unpack)" ]; then
@@ -1061,7 +1061,7 @@ fi
 # stage: TASK-PATCH
 #
 if [ $TPATCH -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-PATCH"
 
   if [ -n "$(type -t do_patch)" ]; then
@@ -1078,7 +1078,7 @@ fi
 # stage: TASK-CONFIGURE
 #
 if [ $TCONFIGURE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-CONFIGURE"
 
   if [ -n "$(type -t do_configure)" ]; then
@@ -1095,7 +1095,7 @@ fi
 # stage: TASK-BUILD
 #
 if [ $TBUILD -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-BUILD"
 
   if [ -n "$(type -t do_build)" ]; then
@@ -1112,7 +1112,7 @@ fi
 # stage: TASK-INSTALL
 #
 if [ $TINSTALL -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-INSTALL"
 
   if [ -n "$(type -t do_install)" ]; then
@@ -1130,7 +1130,7 @@ fi
 # stage: TASK-VERIFY
 #
 if [ $TVERIFY -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-VERIFY"
 
   if [ -n "$(type -t do_verify)" ]; then
@@ -1147,7 +1147,7 @@ fi
 # stage: TASK-MISC
 #
 if [ $TMISC -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-MISC"
 
   if [ -n "$(type -t do_misc)" ]; then
@@ -1164,7 +1164,7 @@ fi
 # stage: TASK-SAVE
 #
 if [ $TSAVE -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-SAVE"
 
   if [ -n "$(type -t do_save)" ]; then
@@ -1182,7 +1182,7 @@ fi
 # stage: TASK-PUSH
 #
 if [ $TPUSH -eq 1 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-PUSH"
 
   if [ -n "$(type -t do_push)" ]; then
@@ -1199,7 +1199,7 @@ fi
 # stage: BACKUP
 #
 if [ $BACKUP -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP"
 
   if [ ! -d $DDIR ]; then
@@ -1222,7 +1222,7 @@ fi
 # stage: BACKUP-LIST
 #
 if [ $BACKUP_LIST -ne 0 ]; then
-  (( $s != 0 )) && echo; ((++s))
+  (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-LIST"
 
   set -x

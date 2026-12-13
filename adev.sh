@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261210"
+VERSION_BIN="261213"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -521,8 +521,9 @@ for r in "${PROCS[@]}"; do
   fi
 done
 
-: ${T:=$APN-$V.tar.gz}
-: ${S:=$W/$APN-$V}
+: ${N:=$APN}
+: ${T:=$N-$V.tar.gz}
+: ${S:=$W/$N-$V}
 
 #
 # stage: VERSION
@@ -681,9 +682,10 @@ if [ $QUIET -eq 0 ]; then
   echo "App         = ${A:-[none]}"
   echo "APN         = ${APN:-[none]}"
   echo "API         = ${API:-[none]}"
-  echo "D           = ${D:-[none]}"
   echo "W           = ${W:-[none]}"
+  echo "D           = ${D:-[none]}"
   echo "M           = ${M:-[none]}"
+  echo "N           = ${N:-[none]}"
   echo "V           = ${V:-[none]}"
   echo "T           = ${T:-[none]}"
   echo "S           = ${S:-[none]}"

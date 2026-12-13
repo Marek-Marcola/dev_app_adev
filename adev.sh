@@ -693,7 +693,6 @@ if [ $QUIET -eq 0 ]; then
   echo "SRC_OPT     = ${SRC_OPT:-[none]}"
   echo "DST_URI     = ${DST_URI:-[none]}"
   echo "DST_OPT     = ${DST_OPT:-[none]}"
-  echo "wdir        = ${WDIR:-[none]}"
   echo "edir        = ${EDIR:-[none]}"
   echo "ldir        = ${LDIR:-[none]}"
   echo "comm        = ${COMM:-[none]}"

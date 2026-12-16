@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261213"
+VERSION_BIN="261216"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -658,11 +658,17 @@ if [ $QUIET -eq 0 ]; then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
-  [[ -n "$INFO" ]] && echo "info        = $INFO"
+  if [[ -n $INFO ]]; then
+    echo "info        = $INFO"
+  elif [[ -n $N ]]; then
+    echo "info        = $N"
+  fi
+
   echo "cwd         = $(pwd -P)"
   echo "OSN         = ${OSN:-[none]}"
   echo "OSA         = ${OSA:-[none]}"
   echo "OSE         = ${OSE:-[none]}"
+
   if [ -n "$EFILE" ]; then
     echo -n "envs        = "
     for s in $EFILE; do
@@ -671,6 +677,7 @@ if [ $QUIET -eq 0 ]; then
   else
     echo "envs        = [none]"
   fi
+
   if [ -n "$PFILE" ]; then
     echo -n "procs       = "
     for s in $PFILE; do
@@ -679,6 +686,7 @@ if [ $QUIET -eq 0 ]; then
   else
     echo "procs       = [none]"
   fi
+
   echo "App         = ${A:-[none]}"
   echo "APN         = ${APN:-[none]}"
   echo "API         = ${API:-[none]}"

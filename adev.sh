@@ -27,8 +27,8 @@ BACKUP_LIST=0
 DEBUG=""
 LINK=0
 LINK_CLEAN=0
-PINFO=0
-PINFO_RE=""
+PLIST=0
+PLIST_RE=""
 PSHOW=0
 PSHOW_RE=""
 PTASK=0
@@ -203,19 +203,19 @@ while [ $# -gt 0 ]; do
       EEDIT=1
       shift
       ;;
-    -r)
-      PINFO=1
-      [[ ${2:0:1} != "-" ]] && PINFO_RE="$2" && shift
+    -pl)
+      PLIST=1
+      [[ ${2:0:1} != "-" ]] && PLIST_RE="$2" && shift
       QUIET=1
       shift
       ;;
-    -rs)
+    -ps)
       PSHOW=1
       [[ ${2:0:1} != "-" ]] && PSHOW_RE="$2" && shift
       QUIET=1
       shift
       ;;
-    -t)
+    -pt)
       PTASK=1
       QUIET=1
       shift
@@ -483,9 +483,9 @@ if (( HELP == 1 )) then
   echo "$SN -Lc [-x]                  # link clean"
   echo "$SN -L  [-x]                  # link alias"
   echo ""
-  echo "$SN -r                        # procedure info"
-  echo "$SN -rs [re]                  # procedure show"
-  echo "$SN -t                        # procedure tasks"
+  echo "$SN -pl                       # procedure list"
+  echo "$SN -ps [re]                  # procedure show"
+  echo "$SN -pt                       # procedure tasks"
   echo ""
   echo "$SN -init[=]                  # task init"
   echo "$SN -P[+|=]                   # task pull"
@@ -910,17 +910,17 @@ if (( LINK_CLEAN != 0 )) then
 fi
 
 #
-# stage: PROCEDURE-INFO
+# stage: PROCEDURE-LIST
 #
-if (( PINFO == 1 )); then
+if (( PLIST == 1 )); then
   (( s != 0 )) && echo; (( ++s ))
-  echo "$ID: stage: PROCEDURE-INFO (re: *$PINFO_RE*)"
+  echo "$ID: stage: PROCEDURE-LIST (re: *$PLIST_RE*)"
 
   if [[ -d $PDIR ]]; then
-    PL="$(echo $PDIR/*$PINFO_RE*)"
+    PL="$(echo $PDIR/*$PLIST_RE*)"
   fi
   if [[ -d $EDIRH ]]; then
-    PLH="$(echo $PDIRH/*$PINFO_RE*)"
+    PLH="$(echo $PDIRH/*$PLIST_RE*)"
   fi
 
   (

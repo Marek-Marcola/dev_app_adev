@@ -1,4 +1,6 @@
 #!/bin/bash
+#
+# Application development lifecycle management.
 
 VERSION_BIN="261217"
 

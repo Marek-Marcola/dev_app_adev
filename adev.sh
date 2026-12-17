@@ -924,7 +924,7 @@ if (( PLIST == 1 )); then
   fi
 
   (
-  echo Procedure Info
+  echo Procedure T Info
   for f in $PL $PLH; do
     (
     if [[ -f $f ]]; then
@@ -941,9 +941,9 @@ if (( PLIST == 1 )); then
       fi
 
       if [[ "$f" =~ $PDIR ]]; then
-        echo "$(basename $f) [s]__SPACE__${X// /__SPACE__}"
+        echo "$(basename $f) s ${X// /__SPACE__}"
       else
-        echo "$(basename $f) [h]__SPACE__${X// /__SPACE__}"
+        echo "$(basename $f) h ${X// /__SPACE__}"
       fi
     fi
     )
@@ -1016,7 +1016,7 @@ if (( ELIST == 1 )) then
   fi
 
   (
-  echo Env Procedures Version
+  echo Env T Procedures Version
   for f in $EL $ELH; do
     (
     if [[ -f $f ]]; then
@@ -1031,14 +1031,14 @@ if (( ELIST == 1 )) then
       [[ -z $V ]] && V="-"
 
       if [[ "$f" =~ $EDIR ]]; then
-        echo "s__SPACE__$(basename $f) $P ${V// /__SPACE__}"
+        echo "$(basename $f) s $P $V"
       else
-        echo "h__SPACE__$(basename $f) $P ${V// /__SPACE__}"
+        echo "$(basename $f) h $P $V"
       fi
     fi
     )
   done
-  ) 2>/dev/null | column -t | sed 's/__SPACE__/ /g'
+  ) 2>/dev/null | column -t | sed 's/_S_/ /g'
 
   i=0
 

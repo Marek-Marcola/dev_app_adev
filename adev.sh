@@ -82,6 +82,10 @@ s=0
 : ${DDIR:="/var/backup/adev"}
 : ${COMM:=$(readlink -f ${BASH_SOURCE})}
 
+: ${EDIRH:="$HOME/.adev.d"}
+: ${PDIRH:="$HOME/.adev.d/procs"}
+: ${LDIRH:="$HOME/.alias-adev"}
+
 if [[ -z $OSN ]]; then
   if [[ -f /etc/debian_version ]]; then
     OSV=$(cat /etc/debian_version)
@@ -512,7 +516,7 @@ fi
 #
 # stage: CONFIG
 #
-for f in $EDIR/$A $HOME/.adev.env .adev.env $ADEVENV /usr/local/etc/adev.env; do
+for f in $EDIR/$A $EDIRH/$A .adev.env $ADEVENV /usr/local/etc/adev.env; do
   if [ -e $f ]; then
     [[ "$EFILE" != "" ]] && EFILE="$EFILE $f" || EFILE="$f"
     . $f
@@ -528,9 +532,16 @@ done
 : ${M:="etc/modulefiles"}
 
 for r in "${PROCS[@]}"; do
-  if [ -e $PDIR/${r}.env ]; then
-    [[ "$PFILE" != "" ]] && PFILE="$PFILE $PDIR/${r}.env" || PFILE="$PDIR/${r}.env"
+  if [[ -e $PDIR/${r}.env ]]; then
+    [[ -z $PFILE ]] && PFILE="$PDIR/${r}.env" || PFILE="$PFILE $PDIR/${r}.env"
     . $PDIR/${r}.env
+  fi
+done
+
+for r in "${PROCS[@]}"; do
+  if [[ -e $PDIRH/${r}.env ]]; then
+    [[ -z $PFILE ]] && PFILE="$PDIRH/${r}.env" || PFILE="$PFILE $PDIRH/${r}.env"
+    . $PDIRH/${r}.env
   fi
 done
 
@@ -682,7 +693,7 @@ if (( QUIET == 0 )) then
   echo "OSA         = ${OSA:-[none]}"
   echo "OSE         = ${OSE:-[none]}"
 
-  if [ -n "$EFILE" ]; then
+  if [[ -n $EFILE ]]; then
     echo -n "envs        = "
     for s in $EFILE; do
       echo "$s"
@@ -691,7 +702,7 @@ if (( QUIET == 0 )) then
     echo "envs        = [none]"
   fi
 
-  if [ -n "$PFILE" ]; then
+  if [[ -n $PFILE ]]; then
     echo -n "procs       = "
     for s in $PFILE; do
       echo "$s"
@@ -715,82 +726,84 @@ if (( QUIET == 0 )) then
   echo "DST_URI     = ${DST_URI:-[none]}"
   echo "DST_OPT     = ${DST_OPT:-[none]}"
   echo "edir        = ${EDIR:-[none]}"
+  echo "edirh       = ${EDIRH:-[none]}"
   echo "ldir        = ${LDIR:-[none]}"
+  echo "ldirh       = ${LDIRH:-[none]}"
   echo "comm        = ${COMM:-[none]}"
 
-  if [ -n "$(type -t do_init)" ]; then
+  if [[ -n $(type -t do_init) ]]; then
     echo "t_init      = do_init"
   else
     echo "t_init      = [none]"
   fi
 
-  if [ -n "$(type -t do_pull)" ]; then
+  if [[ -n $(type -t do_pull) ]]; then
     echo "t_pull      = do_pull"
   else
     echo "t_pull      = [none]"
   fi
 
-  if [ -n "$(type -t do_unpack)" ]; then
+  if [[ -n $(type -t do_unpack) ]]; then
     echo "t_unpack    = do_unpack"
   else
     echo "t_unpack    = [none]"
   fi
 
-  if [ -n "$(type -t do_patch)" ]; then
+  if [[ -n $(type -t do_patch) ]]; then
     echo "t_patch     = do_patch"
   else
     echo "t_patch     = [none]"
   fi
 
-  if [ -n "$(type -t do_configure)" ]; then
+  if [[ -n $(type -t do_configure) ]]; then
     echo "t_configure = do_configure"
   else
     echo "t_configure = [none]"
   fi
 
-  if [ -n "$(type -t do_build)" ]; then
+  if [[ -n $(type -t do_build) ]]; then
     echo "t_build     = do_build"
   else
     echo "t_build     = [none]"
   fi
 
-  if [ -n "$(type -t do_install)" ]; then
+  if [[ -n $(type -t do_install) ]]; then
     echo "t_install   = do_install"
   else
     echo "t_install   = [none]"
   fi
 
-  if [ -n "$(type -t do_verify)" ]; then
+  if [[ -n $(type -t do_verify) ]]; then
     echo "t_verify    = do_verify"
   else
     echo "t_verify    = [none]"
   fi
 
-  if [ -n "$(type -t do_misc)" ]; then
+  if [[ -n $(type -t do_misc) ]]; then
     echo "t_misc      = do_misc"
   else
     echo "t_misc      = [none]"
   fi
 
-  if [ -n "$(type -t do_save)" ]; then
+  if [[ -n $(type -t do_save) ]]; then
     echo "t_save      = do_save"
   else
     echo "t_save      = [none]"
   fi
 
-  if [ -n "$(type -t do_push)" ]; then
+  if [[ -n $(type -t do_push) ]]; then
     echo "t_push      = do_push"
   else
     echo "t_push      = [none]"
   fi
 
-  if [ -n "$OPTS" ]; then
+  if [[ -n $OPTS ]]; then
     echo "opts        = ${OPTS[@]}"
   else
     echo "opts        = [none]"
   fi
 
-  if [ -n "$DOCS" ]; then
+  if [[ -n $DOCS ]]; then
     echo -n "docs        = "
     for s in "${DOCS[@]}"; do
       echo "$s"
@@ -805,37 +818,65 @@ if (( LINK != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK (EVAL=$EVAL)"
 
-  if [ ! -d $EDIR ]; then
-    echo "$ID: E: directory not found: $EDIR"
-    exit 1
-  fi
-  if [ ! -d $LDIR ]; then
-    echo "$ID: E: directory not found: $LDIR"
-    exit 1
+  if [[ -d $EDIR ]]; then
+    if [[ ! -d $LDIR ]]; then
+      echo "$ID: E: directory not found: $LDIR"
+      exit 1
+    fi
+
+    ls $EDIR/ | \
+    while read E; do
+      if [[ -x $EDIR/$E ]]; then
+        continue
+      fi
+      if grep -q EXEC=1 $EDIR/$E; then
+        LSRC=${COMM%.sh}-exec.sh
+      else
+        LSRC=${COMM}
+      fi
+      if [[ ! -f $LDIR/$E ]]; then
+        if (( EVAL != 0 )) then
+          set -ex
+          ln -svr $LSRC $LDIR/$E
+          { set +ex; } 2>/dev/null
+        else
+          echo "ln -svr $LSRC $LDIR/$E"
+        fi
+      else
+        echo "# ln -svr $LSRC $LDIR/$E"
+      fi
+    done
   fi
 
-  ls $EDIR/ | \
-  while read E; do
-    if [ -x $EDIR/$E ]; then
-      continue
+  if [[ -d $EDIRH ]]; then
+    if [[ ! -d $LDIRH ]]; then
+      echo "$ID: E: directory not found: $LDIRH"
+      exit 1
     fi
-    if grep -q EXEC=1 $EDIR/$E; then
-      LSRC=${COMM%.sh}-exec.sh
-    else
-      LSRC=${COMM}
-    fi
-    if [ ! -f $LDIR/$E ]; then
-      if [ $EVAL -ne 0 ]; then
-        set -ex
-        ln -svr $LSRC $LDIR/$E
-        { set +ex; } 2>/dev/null
-      else
-        echo "ln -svr $LSRC $LDIR/$E"
+
+    ls $EDIRH/ | \
+    while read E; do
+      if [[ -x $EDIRH/$E ]]; then
+        continue
       fi
-    else
-      echo "# ln -svr $LSRC $LDIR/$E"
-    fi
-  done
+      if grep -q EXEC=1 $EDIRH/$E; then
+        LSRC=${COMM%.sh}-exec.sh
+      else
+        LSRC=${COMM}
+      fi
+      if [[ ! -f $LDIRH/$E ]]; then
+        if (( EVAL != 0 )) then
+          set -ex
+          ln -svr $LSRC $LDIRH/$E
+          { set +ex; } 2>/dev/null
+        else
+          echo "ln -svr $LSRC $LDIRH/$E"
+        fi
+      else
+        echo "# ln -svr $LSRC $LDIRH/$E"
+      fi
+    done
+  fi
 fi
 
 #
@@ -845,19 +886,19 @@ if (( LINK_CLEAN != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK-CLEAN (EVAL=$EVAL)"
 
-  if [ ! -d $EDIR ]; then
+  if [[ ! -d $EDIR ]]; then
     echo "$ID: E: directory not found: $EDIR"
     exit 1
   fi
-  if [ ! -d $LDIR ]; then
+  if [[ ! -d $LDIR ]]; then
     echo "$ID: E: directory not found: $LDIR"
     exit 1
   fi
 
   ls $LDIR/ | \
   while read L; do
-    if [ ! -f $EDIR/$L ]; then
-      if [[ $EVAL -ne 0 ]]; then
+    if [[ ! -f $EDIR/$L ]]; then
+      if (( EVAL != 0 )); then
         set -ex
         rm -f $LDIR/$L
         { set +ex; } 2>/dev/null
@@ -875,17 +916,35 @@ if (( PINFO == 1 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PROCEDURE-INFO (re: *$PINFO_RE*)"
 
+  if [[ -d $PDIR ]]; then
+    PL="$(echo $PDIR/*$PINFO_RE*)"
+  fi
+  if [[ -d $EDIRH ]]; then
+    PLH="$(echo $PDIRH/*$PINFO_RE*)"
+  fi
+
   (
   echo Procedure Info
-  for f in $PDIR/*$PINFO_RE*; do
+  for f in $PL $PLH; do
     (
     if [[ -f $f ]]; then
       unset INFO
+      unset N
       . $f
 
-      [[ "$INFO" = "" ]] && INFO="-"
-      XINFO=$(echo $INFO|sed 's/ /__SPACE__/g')
-      echo "$(basename $f) $XINFO"
+      if [[ -n $INFO ]]; then
+        X=$INFO
+      elif [[ -n $N ]]; then
+        X=$N
+      else
+        X="-"
+      fi
+
+      if [[ "$f" =~ $PDIR ]]; then
+        echo "$(basename $f) [s]__SPACE__${X// /__SPACE__}"
+      else
+        echo "$(basename $f) [h]__SPACE__${X// /__SPACE__}"
+      fi
     fi
     )
   done
@@ -893,9 +952,9 @@ if (( PINFO == 1 )); then
 
   i=0
 
-  for f in $PDIR/*$PINFO_RE*; do
+  for f in $PL $PLH; do
     if [[ -f $f ]]; then
-      ((i++))
+      (( i++ ))
     fi
   done
 
@@ -949,12 +1008,18 @@ if (( ELIST == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-LIST (re: *$ELIST_RE*)"
 
+  if [[ -d $EDIR ]]; then
+    EL="$(echo $EDIR/*$ELIST_RE*)"
+  fi
+  if [[ -d $EDIRH ]]; then
+    ELH="$(echo $EDIRH/*$ELIST_RE*)"
+  fi
+
   (
-  echo Env Procedures Ver
-  for f in $EDIR/*$ELIST_RE*; do
+  echo Env Procedures Version
+  for f in $EL $ELH; do
     (
-    if [ -f $f ]; then
-      unset INFO
+    if [[ -f $f ]]; then
       . $f
 
       if [[ -n "$PROCS" ]]; then
@@ -963,10 +1028,13 @@ if (( ELIST == 1 )) then
         P="-"
       fi
 
-      [[ "$V" = "" ]] && V="-"
-      XV=$(echo $V|sed 's/ /__SPACE__/g')
+      [[ -z $V ]] && V="-"
 
-      echo "$(basename $f) $P $XV"
+      if [[ "$f" =~ $EDIR ]]; then
+        echo "s__SPACE__$(basename $f) $P ${V// /__SPACE__}"
+      else
+        echo "h__SPACE__$(basename $f) $P ${V// /__SPACE__}"
+      fi
     fi
     )
   done
@@ -974,9 +1042,9 @@ if (( ELIST == 1 )) then
 
   i=0
 
-  for f in $EDIR/*$ELIST_RE*; do
+  for f in $EL $ELH; do
     if [ -f $f ]; then
-      ((i++))
+      (( i++ ))
     fi
   done
 

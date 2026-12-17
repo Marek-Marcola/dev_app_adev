@@ -82,36 +82,36 @@ s=0
 : ${DDIR:="/var/backup/adev"}
 : ${COMM:=$(readlink -f ${BASH_SOURCE})}
 
-if [ -z "$OSN" ]; then
-  if [ -f /etc/debian_version ]; then
+if [[ -z $OSN ]]; then
+  if [[ -f /etc/debian_version ]]; then
     OSV=$(cat /etc/debian_version)
-    if expr match $OSV kali > /dev/null; then
+    if expr "$OSV" : kali > /dev/null; then
       OSN=kali
     else
       OSN=debian$(echo $OSV|awk -F. '{print $1}')
     fi
-  elif [ -f /etc/centos-release ]; then
+  elif [[ -f /etc/centos-release ]]; then
     OSV=$(cat /etc/centos-release)
     OSN=centos$(echo $OSV|awk '{print $4}'|awk -F. '{print $1}')
-  elif [ -f /etc/rocky-release ]; then
+  elif [[ -f /etc/rocky-release ]]; then
     OSV=$(cat /etc/rocky-release)
     OSN=rocky$(echo $OSV|awk '{print $4}'|awk -F. '{print $1}')
-  elif [ -f /etc/redhat-release ]; then
+  elif [[ -f /etc/redhat-release ]]; then
     OSV=$(cat /etc/redhat-release)
     OSN=rhel$(echo $OSV|awk '{print $4}'|awk -F. '{print $1}')
   fi
 fi
 
-if [ -z "$OSA" ]; then
+if [[ -z $OSA ]]; then
   OSA=$(uname -m)
 fi
 
-if [ -z "$OSE" ]; then
-  if [ -n "$KUBERNETES_SERVICE_HOST" ]; then
+if [[ -z $OSE ]]; then
+  if [[ -n $KUBERNETES_SERVICE_HOST ]]; then
     OSE=k8s
-  elif [ -f /.dockerenv ]; then
+  elif [[ -f /.dockerenv ]]; then
     OSE=docker
-  elif [ -f /run/.containerenv ]; then
+  elif [[ -f /run/.containerenv ]]; then
     OSE=podman
   fi
 fi
@@ -447,13 +447,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [[ $ARGC -eq 0 && "$A" = "adev" ]]; then
+if (( ARGC == 0 )) && [[ "$A" == "adev" ]]; then
   ELIST=1
   QUIET=1
 fi
 
-if [[ $ARGC -eq 1 && "$A" = "adev" ]]; then
-  if [ -n "${OPTS[0]}" ]; then
+if (( ARGC == 1 )) && [[ "$A" == "adev" ]]; then
+  if [[ -n "${OPTS[0]}" ]]; then
     ELIST=1
     ELIST_RE=${OPTS[0]}
     QUIET=1
@@ -463,7 +463,7 @@ fi
 #
 # stage: HELP
 #
-if [ $HELP -eq 1 ]; then
+if (( HELP == 1 )) then
   echo "Application development tools."
   echo ""
   echo "$SN -ver                      # version"
@@ -541,7 +541,7 @@ done
 #
 # stage: VERSION
 #
-if [ $VERSION -eq 1 ]; then
+if (( VERSION == 1 )) then
   echo "${0##*/}  $VERSION_BIN"
   exit 0
 fi
@@ -549,7 +549,7 @@ fi
 #
 # stage: ARCH
 #
-if [ $ARCH -eq 1 ]; then
+if (( ARCH == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ARCH (DIR=$ARCH_DIR)"
 
@@ -578,7 +578,7 @@ fi
 #
 # stage: INSTALL-RSYNC
 #
-if [ $INSTALL_RSYNC -eq 1 ]; then
+if (( INSTALL_RSYNC == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-RSYNC (EVAL=$EVAL HL=$INSTALL_RSYNC_HL)"
 
@@ -638,7 +638,7 @@ fi
 #
 # stage: INSTALL-ANPB
 #
-if [ $INSTALL_ANPB -eq 1 ]; then
+if (( INSTALL_ANPB == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-ANPB (EVAL=$EVAL HP=$INSTALL_ANPB_HP)"
 
@@ -659,7 +659,7 @@ fi
 #
 # stage: STAGE-LIST
 #
-if [ $STAGE_LIST -eq 1 ]; then
+if (( STAGE_LIST == 1 )) then
   cat $COMM | grep '^#' | grep 'stage:'
   exit 0
 fi
@@ -667,7 +667,7 @@ fi
 #
 # stage: INFO
 #
-if [ $QUIET -eq 0 ]; then
+if (( QUIET == 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INFO"
 
@@ -801,7 +801,7 @@ fi
 #
 # stage: LINK
 #
-if [ $LINK -ne 0 ]; then
+if (( LINK != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK (EVAL=$EVAL)"
 
@@ -841,7 +841,7 @@ fi
 #
 # stage: LINK-CLEAN
 #
-if [ $LINK_CLEAN -ne 0 ]; then
+if (( LINK_CLEAN != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK-CLEAN (EVAL=$EVAL)"
 
@@ -871,7 +871,7 @@ fi
 #
 # stage: PROCEDURE-INFO
 #
-if [[ $PINFO -eq 1 ]]; then
+if (( PINFO == 1 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PROCEDURE-INFO (re: *$PINFO_RE*)"
 
@@ -907,7 +907,7 @@ fi
 #
 # stage: PROCEDURE-SHOW
 #
-if [[ $PSHOW -eq 1 ]]; then
+if (( PSHOW == 1 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PROCEDURE-SHOW (re: *$PSHOW_RE*)"
 
@@ -928,7 +928,7 @@ fi
 #
 # stage: PROCOCEDURE-TASKS
 #
-if [[ $PTASK -ne 0 ]]; then
+if (( PTASK != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: PROCEDURE-TASKS (re: $PTASK_RE)"
 
@@ -945,7 +945,7 @@ fi
 #
 # stage: ENV-LIST
 #
-if [ $ELIST -eq 1 ]; then
+if (( ELIST == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-LIST (re: *$ELIST_RE*)"
 
@@ -988,7 +988,7 @@ fi
 #     
 # stage: ENV-SHOW
 #   
-if [ $ESHOW -eq 1 ]; then
+if (( ESHOW == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-SHOW (re: *$ESHOW_RE*)"
     
@@ -1015,7 +1015,7 @@ fi
 #
 # stage: ENV-EDIT
 #
-if [ $EEDIT -eq 1 ]; then
+if (( EEDIT == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
@@ -1037,7 +1037,7 @@ fi
 #
 # stage: TASK-INIT
 #
-if [ $TINIT -eq 1 ]; then
+if (( TINIT == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-INIT"
 
@@ -1054,7 +1054,7 @@ fi
 #
 # stage: TASK-PULL
 #
-if [ $TPULL -eq 1 ]; then
+if (( TPULL == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-PULL"
 
@@ -1071,7 +1071,7 @@ fi
 #
 # stage: TASK-UNPACK
 #
-if [ $TUNPACK -eq 1 ]; then
+if (( TUNPACK == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-UNPACK"
 
@@ -1088,7 +1088,7 @@ fi
 #
 # stage: TASK-PATCH
 #
-if [ $TPATCH -eq 1 ]; then
+if (( TPATCH == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-PATCH"
 
@@ -1105,7 +1105,7 @@ fi
 #
 # stage: TASK-CONFIGURE
 #
-if [ $TCONFIGURE -eq 1 ]; then
+if (( TCONFIGURE == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-CONFIGURE"
 
@@ -1122,7 +1122,7 @@ fi
 #
 # stage: TASK-BUILD
 #
-if [ $TBUILD -eq 1 ]; then
+if (( TBUILD == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-BUILD"
 
@@ -1139,7 +1139,7 @@ fi
 #
 # stage: TASK-INSTALL
 #
-if [ $TINSTALL -eq 1 ]; then
+if (( TINSTALL == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-INSTALL"
 
@@ -1157,7 +1157,7 @@ fi
 #
 # stage: TASK-VERIFY
 #
-if [ $TVERIFY -eq 1 ]; then
+if (( TVERIFY == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-VERIFY"
 
@@ -1174,7 +1174,7 @@ fi
 #
 # stage: TASK-MISC
 #
-if [ $TMISC -eq 1 ]; then
+if (( TMISC == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-MISC"
 
@@ -1191,7 +1191,7 @@ fi
 #
 # stage: TASK-SAVE
 #
-if [ $TSAVE -eq 1 ]; then
+if (( TSAVE == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-SAVE"
 
@@ -1209,7 +1209,7 @@ fi
 #
 # stage: TASK-PUSH
 #
-if [ $TPUSH -eq 1 ]; then
+if (( TPUSH == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: TASK-PUSH"
 
@@ -1226,7 +1226,7 @@ fi
 #
 # stage: BACKUP
 #
-if [ $BACKUP -ne 0 ]; then
+if (( BACKUP != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP"
 
@@ -1249,7 +1249,7 @@ fi
 #
 # stage: BACKUP-LIST
 #
-if [ $BACKUP_LIST -ne 0 ]; then
+if (( BACKUP_LIST != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: BACKUP-LIST"
 

@@ -2,7 +2,7 @@
 #
 # Application development lifecycle management.
 
-VERSION_BIN="261217"
+VERSION_BIN="261218"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -82,9 +82,9 @@ s=0
 : ${DDIR:="/var/backup/adev"}
 : ${COMM:=$(readlink -f ${BASH_SOURCE})}
 
-: ${EDIRH:="$HOME/.adev.d"}
-: ${PDIRH:="$HOME/.adev.d/procs"}
-: ${LDIRH:="$HOME/.alias-adev"}
+: ${EDIRP:="$HOME/.adev.d"}
+: ${PDIRP:="$HOME/.adev.d/procs"}
+: ${LDIRP:="$HOME/.alias-adev"}
 
 if [[ -z $OSN ]]; then
   if [[ -f /etc/debian_version ]]; then
@@ -516,7 +516,7 @@ fi
 #
 # stage: CONFIG
 #
-for f in $EDIR/$A $EDIRH/$A .adev.env $ADEVENV /usr/local/etc/adev.env; do
+for f in $EDIR/$A $EDIRP/$A .adev.env $ADEVENV /usr/local/etc/adev.env; do
   if [ -e $f ]; then
     [[ "$EFILE" != "" ]] && EFILE="$EFILE $f" || EFILE="$f"
     . $f
@@ -539,9 +539,9 @@ for r in "${PROCS[@]}"; do
 done
 
 for r in "${PROCS[@]}"; do
-  if [[ -e $PDIRH/${r}.env ]]; then
-    [[ -z $PFILE ]] && PFILE="$PDIRH/${r}.env" || PFILE="$PFILE $PDIRH/${r}.env"
-    . $PDIRH/${r}.env
+  if [[ -e $PDIRP/${r}.env ]]; then
+    [[ -z $PFILE ]] && PFILE="$PDIRP/${r}.env" || PFILE="$PFILE $PDIRP/${r}.env"
+    . $PDIRP/${r}.env
   fi
 done
 
@@ -726,9 +726,9 @@ if (( QUIET == 0 )) then
   echo "DST_URI     = ${DST_URI:-[none]}"
   echo "DST_OPT     = ${DST_OPT:-[none]}"
   echo "edir        = ${EDIR:-[none]}"
-  echo "edirh       = ${EDIRH:-[none]}"
+  echo "edirp       = ${EDIRP:-[none]}"
   echo "ldir        = ${LDIR:-[none]}"
-  echo "ldirh       = ${LDIRH:-[none]}"
+  echo "ldirp       = ${LDIRP:-[none]}"
   echo "comm        = ${COMM:-[none]}"
 
   if [[ -n $(type -t do_init) ]]; then
@@ -848,32 +848,32 @@ if (( LINK != 0 )) then
     done
   fi
 
-  if [[ -d $EDIRH ]]; then
-    if [[ ! -d $LDIRH ]]; then
-      echo "$ID: E: directory not found: $LDIRH"
+  if [[ -d $EDIRP ]]; then
+    if [[ ! -d $LDIRP ]]; then
+      echo "$ID: E: directory not found: $LDIRP"
       exit 1
     fi
 
-    ls $EDIRH/ | \
+    ls $EDIRP/ | \
     while read E; do
-      if [[ -x $EDIRH/$E ]]; then
+      if [[ -x $EDIRP/$E ]]; then
         continue
       fi
-      if grep -q EXEC=1 $EDIRH/$E; then
+      if grep -q EXEC=1 $EDIRP/$E; then
         LSRC=${COMM%.sh}-exec.sh
       else
         LSRC=${COMM}
       fi
-      if [[ ! -f $LDIRH/$E ]]; then
+      if [[ ! -f $LDIRP/$E ]]; then
         if (( EVAL != 0 )) then
           set -ex
-          ln -svr $LSRC $LDIRH/$E
+          ln -svr $LSRC $LDIRP/$E
           { set +ex; } 2>/dev/null
         else
-          echo "ln -svr $LSRC $LDIRH/$E"
+          echo "ln -svr $LSRC $LDIRP/$E"
         fi
       else
-        echo "# ln -svr $LSRC $LDIRH/$E"
+        echo "# ln -svr $LSRC $LDIRP/$E"
       fi
     done
   fi
@@ -886,27 +886,43 @@ if (( LINK_CLEAN != 0 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: LINK-CLEAN (EVAL=$EVAL)"
 
-  if [[ ! -d $EDIR ]]; then
-    echo "$ID: E: directory not found: $EDIR"
-    exit 1
-  fi
-  if [[ ! -d $LDIR ]]; then
-    echo "$ID: E: directory not found: $LDIR"
-    exit 1
+  if [[ -d $EDIR ]]; then
+    if [[ ! -d $LDIR ]]; then
+      echo "$ID: E: directory not found: $LDIR"
+      exit 1
+    fi
+    ls $LDIR/ | \
+    while read L; do
+      if [[ ! -f $EDIR/$L ]]; then
+        if (( EVAL != 0 )); then
+          set -ex
+          rm -f $LDIR/$L
+          { set +ex; } 2>/dev/null
+        else
+          echo "rm -f $LDIR/$L"
+        fi
+      fi
+    done
   fi
 
-  ls $LDIR/ | \
-  while read L; do
-    if [[ ! -f $EDIR/$L ]]; then
-      if (( EVAL != 0 )); then
-        set -ex
-        rm -f $LDIR/$L
-        { set +ex; } 2>/dev/null
-      else
-        echo "rm -f $LDIR/$L"
-      fi
+  if [[ -d $EDIRP ]]; then
+    if [[ ! -d $LDIRP ]]; then
+      echo "$ID: E: directory not found: $LDIRP"
+      exit 1
     fi
-  done
+    ls $LDIRP/ | \
+    while read L; do
+      if [[ ! -f $EDIRP/$L ]]; then
+        if (( EVAL != 0 )); then
+          set -ex
+          rm -f $LDIRP/$L
+          { set +ex; } 2>/dev/null
+        else
+          echo "rm -f $LDIRP/$L"
+        fi
+      fi
+    done
+  fi
 fi
 
 #
@@ -919,8 +935,8 @@ if (( PLIST == 1 )); then
   if [[ -d $PDIR ]]; then
     PL="$(echo $PDIR/*$PLIST_RE*)"
   fi
-  if [[ -d $EDIRH ]]; then
-    PLH="$(echo $PDIRH/*$PLIST_RE*)"
+  if [[ -d $EDIRP ]]; then
+    PLH="$(echo $PDIRP/*$PLIST_RE*)"
   fi
 
   (
@@ -943,7 +959,7 @@ if (( PLIST == 1 )); then
       if [[ "$f" =~ $PDIR ]]; then
         echo "$(basename $f) s ${X// /__SPACE__}"
       else
-        echo "$(basename $f) h ${X// /__SPACE__}"
+        echo "$(basename $f) p ${X// /__SPACE__}"
       fi
     fi
     )
@@ -1011,8 +1027,8 @@ if (( ELIST == 1 )) then
   if [[ -d $EDIR ]]; then
     EL="$(echo $EDIR/*$ELIST_RE*)"
   fi
-  if [[ -d $EDIRH ]]; then
-    ELH="$(echo $EDIRH/*$ELIST_RE*)"
+  if [[ -d $EDIRP ]]; then
+    ELH="$(echo $EDIRP/*$ELIST_RE*)"
   fi
 
   (
@@ -1033,7 +1049,7 @@ if (( ELIST == 1 )) then
       if [[ "$f" =~ $EDIR ]]; then
         echo "$(basename $f) s $P $V"
       else
-        echo "$(basename $f) h $P $V"
+        echo "$(basename $f) p $P $V"
       fi
     fi
     )
@@ -1087,17 +1103,37 @@ if (( EEDIT == 1 )) then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ENV-EDIT"
 
-  if [ ! -d $EDIR ]; then
-    echo "$ID: E: directory not found: $EDIR"
-  else
-    if [ "$EDITOR" != "" ]; then
-      set -ex
-      $EDITOR $EDIR/$A
-      { set +ex; } 2>/dev/null
+  RP=$(realpath -s "$0")
+
+  if [[ "$RP" =~ $LDIR ]]; then
+    if [ ! -d $EDIR ]; then
+      echo "$ID: E: directory not found: $EDIR"
     else
-      set -ex
-      vi $EDIR/$A
-      { set +ex; } 2>/dev/null
+      if [ "$EDITOR" != "" ]; then
+        set -ex
+        $EDITOR $EDIR/$A
+        { set +ex; } 2>/dev/null
+      else
+        set -ex
+        vi $EDIR/$A
+        { set +ex; } 2>/dev/null
+      fi
+    fi
+  fi
+
+  if [[ "$RP" =~ $LDIRP ]]; then
+    if [ ! -d $EDIRP ]; then
+      echo "$ID: E: directory not found: $EDIRP"
+    else
+      if [ "$EDITOR" != "" ]; then
+        set -ex
+        $EDITOR $EDIRP/$A
+        { set +ex; } 2>/dev/null
+      else
+        set -ex
+        vi $EDIRP/$A
+        { set +ex; } 2>/dev/null
+      fi
     fi
   fi
 fi

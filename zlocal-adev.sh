@@ -1,4 +1,4 @@
-export PATH=/usr/local/bin/alias-adev:$PATH
+export PATH=/usr/local/bin/alias-adev:$HOME/.alias-adev:$PATH
 
 a() {
   local desc="@@application development (via adev.sh)@@"

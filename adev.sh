@@ -24,7 +24,7 @@ BACKUP=0
 BACKUP_LIST=0
 DEBUG=""
 LINK=0
-LINK_CHECK=0
+LINK_CLEAN=0
 PINFO=0
 PINFO_RE=""
 PSHOW=0
@@ -159,19 +159,27 @@ while [ $# -gt 0 ]; do
       ID="[$A]"
       shift; shift
       ;;
-    -L)
-      LINK=1
+    -Ld)
+      LDIR="$2"
+      shift; shift
+      ;;
+    -Lc)
+      LINK_CLEAN=1
       QUIET=1
       shift
       ;;
-    -Lc)
-      LINK_CHECK=1
+    -L)
+      LINK=1
       QUIET=1
       shift
       ;;
     -x)
       EVAL=1
       shift
+      ;;
+    -ed)
+      EDIR="$2"
+      shift; shift
       ;;
     -el)
       ELIST=1
@@ -465,8 +473,9 @@ if [ $HELP -eq 1 ]; then
   echo "$SN -B                        # backup"
   echo "$SN -Bl                       # backup list"
   echo ""
-  echo "$SN -L  [-x]                  # link show,run"
-  echo "$SN -Lc                       # link check"
+  echo "$SN -Ld dir                   # link directory"
+  echo "$SN -Lc [-x]                  # link clean"
+  echo "$SN -L  [-x]                  # link alias"
   echo ""
   echo "$SN -r                        # procedure info"
   echo "$SN -rs [re]                  # procedure show"
@@ -484,6 +493,7 @@ if [ $HELP -eq 1 ]; then
   echo "$SN -s[+|=]                   # task save"
   echo "$SN -p[+|=]                   # task push"
   echo ""
+  echo "$SN -ed dir                   # env directory"
   echo "$SN -el [re]                  # env list"
   echo "$SN -es [re]                  # env show"
   echo "$SN -E                        # env edit"
@@ -492,6 +502,7 @@ if [ $HELP -eq 1 ]; then
   echo ""
   echo "opts:"
   echo "  -g   debug"
+  echo "  -x   enable run"
   echo "  -V   app version"
   exit 0
 fi
@@ -826,11 +837,11 @@ if [ $LINK -ne 0 ]; then
 fi
 
 #
-# stage: LINK-CHECK
+# stage: LINK-CLEAN
 #
-if [ $LINK_CHECK -ne 0 ]; then
+if [ $LINK_CLEAN -ne 0 ]; then
   (( s != 0 )) && echo; (( ++s ))
-  echo "$ID: stage: LINK-CHECK"
+  echo "$ID: stage: LINK-CLEAN (EVAL=$EVAL)"
 
   if [ ! -d $EDIR ]; then
     echo "$ID: E: directory not found: $EDIR"
@@ -844,7 +855,13 @@ if [ $LINK_CHECK -ne 0 ]; then
   ls $LDIR/ | \
   while read L; do
     if [ ! -f $EDIR/$L ]; then
-      echo " - $LDIR/$L"
+      if [[ $EVAL -ne 0 ]]; then
+        set -ex
+        rm -f $LDIR/$L
+        { set +ex; } 2>/dev/null
+      else
+        echo "rm -f $LDIR/$L"
+      fi
     fi
   done
 fi

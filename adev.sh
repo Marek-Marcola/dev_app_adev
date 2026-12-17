@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION_BIN="261216"
+VERSION_BIN="261217"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -580,7 +580,7 @@ if [ $INSTALL_RSYNC -eq 1 ]; then
       fi
     done
   elif [[ -f /pub/pkb/pb/playbooks/999206-adev/files/adev.sh ]]; then
-    for h in $(echo $INSTALL_RSYNC_HL|sed 's/,/ /g'); do
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
       rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999206-adev/files/adev.sh $h:/usr/local/bin/adev.sh
       { set +ex; } 2>/dev/null
@@ -596,7 +596,7 @@ if [ $INSTALL_RSYNC -eq 1 ]; then
       fi
     done
   elif [[ -f /pub/pkb/pb/playbooks/999206-adev/files/zlocal-adev.sh ]]; then
-    for h in $(echo $INSTALL_RSYNC_HL|sed 's/,/ /g'); do
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
       rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999206-adev/files/zlocal-adev.sh $h:/etc/profile.d/zlocal-adev.sh
       { set +ex; } 2>/dev/null
@@ -612,7 +612,7 @@ if [ $INSTALL_RSYNC -eq 1 ]; then
       fi
     done
   elif [[ -d /pub/pkb/pb/playbooks/999206-adev/files/procs ]]; then
-    for h in $(echo $INSTALL_RSYNC_HL|sed 's/,/ /g'); do
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
       rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999206-adev/files/procs/ $h:/usr/local/etc/adev.d/procs/
       { set +ex; } 2>/dev/null

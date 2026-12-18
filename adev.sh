@@ -601,14 +601,14 @@ if (( INSTALL_RSYNC == 1 )); then
     for d in /usr/local/bin $PBDIR; do
       if [[ -d $d ]]; then
         set -ex
-        rsync -ai $EVAL_OPT adev.sh $d/adev.sh
+        rsync -ai $EVAL_OPT adev.sh $d
         { set +ex; } 2>/dev/null
       fi
     done
   elif [[ -f $PBDIR/adev.sh ]]; then
     for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT $PBDIR/adev.sh $h:/usr/local/bin/adev.sh
+      rsync -ai $EVAL_OPT $PBDIR/adev.sh $h:/usr/local/bin
       { set +ex; } 2>/dev/null
     done
   fi
@@ -624,7 +624,7 @@ if (( INSTALL_RSYNC == 1 )); then
   elif [[ -f $PBDIR/zlocal-adev.sh ]]; then
     for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT $PBDIR/zlocal-adev.sh $h:/etc/profile.d/zlocal-adev.sh
+      rsync -ai $EVAL_OPT $PBDIR/zlocal-adev.sh $h:/etc/profile.d
       { set +ex; } 2>/dev/null
     done
   fi

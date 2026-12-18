@@ -595,50 +595,55 @@ if (( INSTALL_RSYNC == 1 )); then
 
   [[ $EVAL -ne 1 ]] && EVAL_OPT="-n" || EVAL_OPT=""
 
+  PBDIR=/pub/pkb/pb/playbooks/999206-adev/files
+
   if [[ -f adev.sh ]]; then
-    for d in /usr/local/bin /pub/pkb/pb/playbooks/999206-adev/files; do
+    for d in /usr/local/bin $PBDIR; do
       if [[ -d $d ]]; then
         set -ex
         rsync -ai $EVAL_OPT adev.sh $d/adev.sh
         { set +ex; } 2>/dev/null
       fi
     done
-  elif [[ -f /pub/pkb/pb/playbooks/999206-adev/files/adev.sh ]]; then
+  elif [[ -f $PBDIR/adev.sh ]]; then
     for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999206-adev/files/adev.sh $h:/usr/local/bin/adev.sh
+      rsync -ai $EVAL_OPT $PBDIR/adev.sh $h:/usr/local/bin/adev.sh
       { set +ex; } 2>/dev/null
     done
   fi
 
   if [[ -f zlocal-adev.sh ]]; then
-    for d in /etc/profile.d/ /pub/pkb/pb/playbooks/999206-adev/files/; do
+    for d in /etc/profile.d $PBDIR; do
       if [[ -d $d ]]; then
         set -ex
         rsync -ai $EVAL_OPT zlocal-adev.sh $d
         { set +ex; } 2>/dev/null
       fi
     done
-  elif [[ -f /pub/pkb/pb/playbooks/999206-adev/files/zlocal-adev.sh ]]; then
+  elif [[ -f $PBDIR/zlocal-adev.sh ]]; then
     for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999206-adev/files/zlocal-adev.sh $h:/etc/profile.d/zlocal-adev.sh
+      rsync -ai $EVAL_OPT $PBDIR/zlocal-adev.sh $h:/etc/profile.d/zlocal-adev.sh
       { set +ex; } 2>/dev/null
     done
   fi
 
   if [[ -f README.md ]] && [[ -n "$(ls ./*/*.env 2>/dev/null)" ]]; then
-    for d in /usr/local/etc/adev.d/procs /pub/pkb/pb/playbooks/999206-adev/files/procs; do
+    for d in $PDIR $PBDIR/procs; do
+      if [[ "$d" =~ $PBDIR ]] && [[ ! -f LICENSE ]]; then
+        continue
+      fi
       if [[ -d $d ]]; then
         set -ex
         rsync -ai $EVAL_OPT */*.env $d
         { set +ex; } 2>/dev/null
       fi
     done
-  elif [[ -d /pub/pkb/pb/playbooks/999206-adev/files/procs ]]; then
+  elif [[ -d $PBDIR/procs ]]; then
     for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
-      rsync -ai $EVAL_OPT /pub/pkb/pb/playbooks/999206-adev/files/procs/ $h:/usr/local/etc/adev.d/procs/
+      rsync -ai $EVAL_OPT $PBDIR/procs/ $h:$PDIR
       { set +ex; } 2>/dev/null
     done
   fi
@@ -653,7 +658,7 @@ if (( INSTALL_ANPB == 1 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: INSTALL-ANPB (EVAL=$EVAL HP=$INSTALL_ANPB_HP)"
 
-  if [ ! $(type -t anpb) ]; then
+  if [[ ! $(type -t anpb) ]]; then
     echo "$ID: E: command not found: anpb"
     exit 1
   fi

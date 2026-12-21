@@ -2,7 +2,7 @@
 #
 # Application development lifecycle management.
 
-VERSION_BIN="261218"
+VERSION_BIN="261221"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -840,7 +840,7 @@ if (( LINK != 0 )); then
         LSRC=${COMM}
       fi
       if [[ ! -f $LDIR/$E ]]; then
-        if (( EVAL != 0 )) then
+        if (( EVAL != 0 )); then
           set -ex
           ln -svr $LSRC $LDIR/$E
           { set +ex; } 2>/dev/null
@@ -870,7 +870,7 @@ if (( LINK != 0 )); then
         LSRC=${COMM}
       fi
       if [[ ! -f $LDIRP/$E ]]; then
-        if (( EVAL != 0 )) then
+        if (( EVAL != 0 )); then
           set -ex
           ln -svr $LSRC $LDIRP/$E
           { set +ex; } 2>/dev/null

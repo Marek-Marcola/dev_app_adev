@@ -58,7 +58,7 @@ declare -a OPTS
 
 declare -a TASK_LIST
 declare -A TASK_FUNC
-TASK_LIST=(init P u z c b i v m s p)
+TASK_LIST=(init P u z c b i m v s p)
 TASK_FUNC[init]=do_init
 TASK_FUNC[P]=do_pull
 TASK_FUNC[u]=do_unpack
@@ -66,8 +66,8 @@ TASK_FUNC[z]=do_patch
 TASK_FUNC[c]=do_configure
 TASK_FUNC[b]=do_build
 TASK_FUNC[i]=do_install
-TASK_FUNC[v]=do_verify
 TASK_FUNC[m]=do_misc
+TASK_FUNC[v]=do_verify
 TASK_FUNC[s]=do_save
 TASK_FUNC[p]=do_push
 
@@ -335,27 +335,6 @@ while [ $# -gt 0 ]; do
       TINSTALL=1
       shift
       ;;
-    -v)
-      TVERIFY=1
-      shift
-      ;;
-    -v=)
-      PTASK=1
-      PTASK_RE=v
-      QUIET=1
-      shift
-      ;;
-    -v+)
-      TINIT=1
-      TPULL=1
-      TUNPACK=1
-      TPATCH=1
-      TCONFIGURE=1
-      TBUILD=1
-      TINSTALL=1
-      TVERIFY=1
-      shift
-      ;;
     -m)
       TMISC=1
       shift
@@ -374,8 +353,29 @@ while [ $# -gt 0 ]; do
       TCONFIGURE=1
       TBUILD=1
       TINSTALL=1
-      TVERIFY=1
       TMISC=1
+      shift
+      ;;
+    -v)
+      TVERIFY=1
+      shift
+      ;;
+    -v=)
+      PTASK=1
+      PTASK_RE=v
+      QUIET=1
+      shift
+      ;;
+    -v+)
+      TINIT=1
+      TPULL=1
+      TUNPACK=1
+      TPATCH=1
+      TCONFIGURE=1
+      TBUILD=1
+      TINSTALL=1
+      TMISC=1
+      TVERIFY=1
       shift
       ;;
     -s)
@@ -396,8 +396,8 @@ while [ $# -gt 0 ]; do
       TCONFIGURE=1
       TBUILD=1
       TINSTALL=1
-      TVERIFY=1
       TMISC=1
+      TVERIFY=1
       TSAVE=1
       shift
       ;;
@@ -419,8 +419,8 @@ while [ $# -gt 0 ]; do
       TCONFIGURE=1
       TBUILD=1
       TINSTALL=1
-      TVERIFY=1
       TMISC=1
+      TVERIFY=1
       TSAVE=1
       TPUSH=1
       shift
@@ -494,8 +494,8 @@ if (( HELP == 1 )); then
   echo "$SN -c[+|=]                   # task configure"
   echo "$SN -b[+|=]                   # task build"
   echo "$SN -i[+|=]                   # task install"
-  echo "$SN -v[+|=]                   # task verify"
   echo "$SN -m[+|=]                   # task misc"
+  echo "$SN -v[+|=]                   # task verify"
   echo "$SN -s[+|=]                   # task save"
   echo "$SN -p[+|=]                   # task push"
   echo ""
@@ -778,16 +778,16 @@ if (( QUIET == 0 )); then
     echo "t_install   = [none]"
   fi
 
-  if [[ -n $(type -t do_verify) ]]; then
-    echo "t_verify    = do_verify"
-  else
-    echo "t_verify    = [none]"
-  fi
-
   if [[ -n $(type -t do_misc) ]]; then
     echo "t_misc      = do_misc"
   else
     echo "t_misc      = [none]"
+  fi
+
+  if [[ -n $(type -t do_verify) ]]; then
+    echo "t_verify    = do_verify"
+  else
+    echo "t_verify    = [none]"
   fi
 
   if [[ -n $(type -t do_save) ]]; then
@@ -1264,23 +1264,6 @@ if (( TINSTALL == 1 )); then
 fi
 
 #
-# stage: TASK-VERIFY
-#
-if (( TVERIFY == 1 )); then
-  (( s != 0 )) && echo; (( ++s ))
-  echo "$ID: stage: TASK-VERIFY"
-
-  if [ -n "$(type -t do_verify)" ]; then
-    set -ex
-    cd $S
-    do_verify
-    { set +ex; } 2>/dev/null
-  else
-    echo "W: task not defined: do_verify"
-  fi
-fi
-
-#
 # stage: TASK-MISC
 #
 if (( TMISC == 1 )); then
@@ -1294,6 +1277,23 @@ if (( TMISC == 1 )); then
     { set +ex; } 2>/dev/null
   else
     echo "W: task not defined: do_misc"
+  fi
+fi
+
+#
+# stage: TASK-VERIFY
+#
+if (( TVERIFY == 1 )); then
+  (( s != 0 )) && echo; (( ++s ))
+  echo "$ID: stage: TASK-VERIFY"
+
+  if [ -n "$(type -t do_verify)" ]; then
+    set -ex
+    cd $S
+    do_verify
+    { set +ex; } 2>/dev/null
+  else
+    echo "W: task not defined: do_verify"
   fi
 fi
 

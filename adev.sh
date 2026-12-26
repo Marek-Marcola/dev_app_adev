@@ -71,6 +71,9 @@ TASK_FUNC[v]=do_verify
 TASK_FUNC[s]=do_save
 TASK_FUNC[p]=do_push
 
+declare -a TASKS
+declare -a PROCS
+
 s=0
 
 : ${A:=${SN%.sh}}
@@ -78,12 +81,14 @@ s=0
 : ${API:=$(echo $A|cut -d- -f3-)}
 : ${EDIR:="/usr/local/etc/adev.d"}
 : ${PDIR:="/usr/local/etc/adev.d/procs"}
+: ${TDIR:="/usr/local/etc/adev.d/tasks"}
 : ${LDIR:="/usr/local/bin/alias-adev"}
 : ${DDIR:="/var/backup/adev"}
 : ${COMM:=$(readlink -f ${BASH_SOURCE})}
 
 : ${EDIRP:="$HOME/.adev.d"}
 : ${PDIRP:="$HOME/.adev.d/procs"}
+: ${TDIRP:="$HOME/.adev.d/tasks"}
 : ${LDIRP:="$HOME/.alias-adev"}
 
 if [[ -z $OSN ]]; then
@@ -545,6 +550,20 @@ for r in "${PROCS[@]}"; do
   fi
 done
 
+for r in "${TASKS[@]}"; do
+  if [[ -e $TDIR/${r}.env ]]; then
+    [[ -z $TFILE ]] && TFILE="$TDIR/${r}.env" || TFILE="$TFILE $TDIR/${r}.env"
+    . $TDIR/${r}.env
+  fi
+done
+
+for r in "${TASKS[@]}"; do
+  if [[ -e $TDIRP/${r}.env ]]; then
+    [[ -z $TFILE ]] && TFILE="$TDIRP/${r}.env" || TFILE="$TFILE $TDIRP/${r}.env"
+    . $TDIRP/${r}.env
+  fi
+done
+
 : ${N:=$APN}
 : ${T:=$N-$V.tar.gz}
 : ${S:=$W/$N-$V}
@@ -648,6 +667,25 @@ if (( INSTALL_RSYNC == 1 )); then
     done
   fi
 
+  if [[ -f README.md ]] && [[ -d tasks ]]; then
+    for d in $TDIR $PBDIR/tasks; do
+      if [[ "$d" =~ $PBDIR ]] && [[ ! -f LICENSE ]]; then
+        continue
+      fi
+      if [[ -d $d ]]; then
+        set -ex
+        rsync -ai $EVAL_OPT tasks/*.env $d
+        { set +ex; } 2>/dev/null
+      fi
+    done
+  elif [[ -d $PBDIR/tasks ]]; then
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
+      set -ex
+      rsync -ai $EVAL_OPT $PBDIR/tasks/ $h:$TDIR
+      { set +ex; } 2>/dev/null
+    done
+  fi
+
   exit 0
 fi
 
@@ -714,6 +752,15 @@ if (( QUIET == 0 )); then
     done | sed '2,$s/^/              /'
   else
     echo "procs       = [none]"
+  fi
+
+  if [[ -n $TFILE ]]; then
+    echo -n "tasks       = "
+    for s in $TFILE; do
+      echo "$s"
+    done | sed '2,$s/^/              /'
+  else
+    echo "tasks       = [none]"
   fi
 
   echo "App         = ${A:-[none]}"

@@ -2,7 +2,7 @@
 #
 # Application development lifecycle management.
 
-VERSION_BIN="261221"
+VERSION_BIN="261226"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -629,14 +629,14 @@ if (( INSTALL_RSYNC == 1 )); then
     done
   fi
 
-  if [[ -f README.md ]] && [[ -n "$(ls ./*/*.env 2>/dev/null)" ]]; then
+  if [[ -f README.md ]] && [[ -d procs ]]; then
     for d in $PDIR $PBDIR/procs; do
       if [[ "$d" =~ $PBDIR ]] && [[ ! -f LICENSE ]]; then
         continue
       fi
       if [[ -d $d ]]; then
         set -ex
-        rsync -ai $EVAL_OPT */*.env $d
+        rsync -ai $EVAL_OPT procs/*/*.env $d
         { set +ex; } 2>/dev/null
       fi
     done

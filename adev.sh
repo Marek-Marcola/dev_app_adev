@@ -2,7 +2,7 @@
 #
 # Application development lifecycle management.
 
-VERSION_BIN="261226"
+VERSION_BIN="261227"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -616,71 +616,45 @@ if (( INSTALL_RSYNC == 1 )); then
 
   PBDIR=/pub/pkb/pb/playbooks/999206-adev/files
 
-  if [[ -f adev.sh ]]; then
-    for d in /usr/local/bin $PBDIR; do
-      if [[ -d $d ]]; then
-        set -ex
-        rsync -ai $EVAL_OPT adev.sh $d
-        { set +ex; } 2>/dev/null
-      fi
+  if [[ -f README.md ]] && [[ -f adev.sh ]]; then
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
+      set -ex
+      rsync -ai $EVAL_OPT adev.sh $h:/usr/local/bin
+      rsync -ai $EVAL_OPT zlocal-adev.sh $h:/etc/profile.d
+      { set +ex; } 2>/dev/null
     done
+    if [[ -d $PBDIR ]]; then
+      set -ex
+      rsync -ai $EVAL_OPT adev.sh $PBDIR
+      rsync -ai $EVAL_OPT zlocal-adev.sh $PBDIR
+      { set +ex; } 2>/dev/null
+    fi
   elif [[ -f $PBDIR/adev.sh ]]; then
     for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
       rsync -ai $EVAL_OPT $PBDIR/adev.sh $h:/usr/local/bin
-      { set +ex; } 2>/dev/null
-    done
-  fi
-
-  if [[ -f zlocal-adev.sh ]]; then
-    for d in /etc/profile.d $PBDIR; do
-      if [[ -d $d ]]; then
-        set -ex
-        rsync -ai $EVAL_OPT zlocal-adev.sh $d
-        { set +ex; } 2>/dev/null
-      fi
-    done
-  elif [[ -f $PBDIR/zlocal-adev.sh ]]; then
-    for h in ${INSTALL_RSYNC_HL//,/ }; do
-      set -ex
       rsync -ai $EVAL_OPT $PBDIR/zlocal-adev.sh $h:/etc/profile.d
       { set +ex; } 2>/dev/null
     done
   fi
 
   if [[ -f README.md ]] && [[ -d procs ]]; then
-    for d in $PDIR $PBDIR/procs; do
-      if [[ "$d" =~ $PBDIR ]] && [[ ! -f LICENSE ]]; then
-        continue
-      fi
-      if [[ -d $d ]]; then
-        set -ex
-        rsync -ai $EVAL_OPT procs/*/*.env $d
-        { set +ex; } 2>/dev/null
-      fi
+    for h in ${INSTALL_RSYNC_HL//,/ }; do
+      set -ex
+      rsync -ai $EVAL_OPT procs/*/*.env $h:$PDIR
+      [[ -d tasks ]] && rsync -ai $EVAL_OPT tasks/*.env $h:$TDIR
+      { set +ex; } 2>/dev/null
     done
+    if [[ -d $PBDIR/procs ]] && [[ -f LICENSE ]]; then
+      set -ex
+      rsync -ai $EVAL_OPT procs/*/*.env $PBDIR/procs
+      [[ -d tasks ]] && rsync -ai $EVAL_OPT tasks/*.env $PBDIR/tasks
+      { set +ex; } 2>/dev/null
+    fi
   elif [[ -d $PBDIR/procs ]]; then
     for h in ${INSTALL_RSYNC_HL//,/ }; do
       set -ex
       rsync -ai $EVAL_OPT $PBDIR/procs/ $h:$PDIR
-      { set +ex; } 2>/dev/null
-    done
-  fi
-
-  if [[ -f README.md ]] && [[ -d tasks ]]; then
-    for d in $TDIR $PBDIR/tasks; do
-      if [[ "$d" =~ $PBDIR ]] && [[ ! -f LICENSE ]]; then
-        continue
-      fi
-      if [[ -d $d ]]; then
-        set -ex
-        rsync -ai $EVAL_OPT tasks/*.env $d
-        { set +ex; } 2>/dev/null
-      fi
-    done
-  elif [[ -d $PBDIR/tasks ]]; then
-    for h in ${INSTALL_RSYNC_HL//,/ }; do
-      set -ex
       rsync -ai $EVAL_OPT $PBDIR/tasks/ $h:$TDIR
       { set +ex; } 2>/dev/null
     done

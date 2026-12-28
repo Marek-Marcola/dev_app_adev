@@ -2,7 +2,7 @@
 #
 # Application development lifecycle management.
 
-VERSION_BIN="261227"
+VERSION_BIN="261228"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -31,6 +31,7 @@ PLIST=0
 PLIST_RE=""
 PSHOW=0
 PSHOW_RE=""
+PTASK_LIST=0
 PTASK=0
 PTASK_RE=""
 ELIST=0
@@ -221,6 +222,11 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     -pt)
+      PTASK_LIST=1
+      QUIET=1
+      shift
+      ;;
+    -pts)
       PTASK=1
       QUIET=1
       shift
@@ -490,7 +496,8 @@ if (( HELP == 1 )); then
   echo ""
   echo "$SN -pl                       # procedure list"
   echo "$SN -ps [re]                  # procedure show"
-  echo "$SN -pt                       # procedure tasks"
+  echo "$SN -pt                       # procedure task list"
+  echo "$SN -pts                      # procedure task show"
   echo ""
   echo "$SN -init[=]                  # task init"
   echo "$SN -P[+|=]                   # task pull"
@@ -583,12 +590,12 @@ if (( ARCH == 1 )); then
   (( s != 0 )) && echo; (( ++s ))
   echo "$ID: stage: ARCH (DIR=$ARCH_DIR)"
 
-  if [ ! -d "$ARCH_DIR" ]; then
+  if [[ ! -d $ARCH_DIR ]]; then
     echo "$ID: E: arch dir not found: $ARCH_DIR"
     exit 1
   fi
 
-  if [ ! -f adev.sh ]; then
+  if [[ ! -f adev.sh ]]; then
     echo "$ID: E: no files to archive"
     exit 1
   fi
@@ -1016,22 +1023,40 @@ if (( PSHOW == 1 )); then
     for f in $PFILE; do
       echo "### proc: $f"
       cat $f
+      echo
     done
   elif [[ -d $PDIR ]]; then
     cd  $PDIR
     for f in $(ls *$PSHOW_RE* 2>/dev/null); do
       echo "### proc: $f"
       cat $f
+      echo
     done
   fi
 fi
 
 #
-# stage: PROCOCEDURE-TASKS
+# stage: PROCOCEDURE-TASK-LIST
+#
+if (( PTASK_LIST != 0 )); then
+  (( s != 0 )) && echo; (( ++s ))
+  echo "$ID: stage: PROCEDURE-TASK-LIST"
+
+  if [[ -n $PFILE ]]; then
+    for f in $PFILE; do
+      echo "### proc: $f"
+      cat $f | grep -E '^TASK|^do_' | sed 's/{$//'
+      echo
+    done
+  fi
+fi
+
+#
+# stage: PROCOCEDURE-TASK-SHOW
 #
 if (( PTASK != 0 )); then
   (( s != 0 )) && echo; (( ++s ))
-  echo "$ID: stage: PROCEDURE-TASKS (re: $PTASK_RE)"
+  echo "$ID: stage: PROCEDURE-TASK-SHOW (re: $PTASK_RE)"
 
   for t in ${TASK_LIST[*]}; do
     if [[ -z $PTASK_RE ]] || [[ $PTASK_RE == "$t" ]]; then

@@ -2,7 +2,7 @@
 #
 # Application development lifecycle management.
 
-VERSION_BIN="261228"
+VERSION_BIN="261231"
 
 SN="${0##*/}"
 ID="[${SN%.sh}]"
@@ -924,6 +924,7 @@ if (( LINK_CLEAN != 0 )); then
       echo "$ID: E: directory not found: $LDIR"
       exit 1
     fi
+
     ls $LDIR/ | \
     while read L; do
       if [[ ! -f $EDIR/$L ]]; then
@@ -943,6 +944,7 @@ if (( LINK_CLEAN != 0 )); then
       echo "$ID: E: directory not found: $LDIRP"
       exit 1
     fi
+
     ls $LDIRP/ | \
     while read L; do
       if [[ ! -f $EDIRP/$L ]]; then
@@ -1079,12 +1081,12 @@ if (( ELIST == 1 )); then
     EL="$(echo $EDIR/*$ELIST_RE*)"
   fi
   if [[ -d $EDIRP ]]; then
-    ELH="$(echo $EDIRP/*$ELIST_RE*)"
+    ELP="$(echo $EDIRP/*$ELIST_RE*)"
   fi
 
   (
   echo Env T Procedures Version
-  for f in $EL $ELH; do
+  for f in $EL $ELP; do
     (
     if [[ -f $f ]]; then
       . $f
